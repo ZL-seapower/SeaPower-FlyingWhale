@@ -8,13 +8,13 @@ namespace FlyingWhale.BeamAC
     {
         public const string PluginGuid = "com.flyingwhale.beam.ac";
         public const string PluginName = "Flying Whale Beam";
-        public const string PluginVersion = "1.0.5";
+        public const string PluginVersion = "1.0.6";
 
         public void TriggerEntryPoint()
         {
             try
             {
-                BeamLog.Info("=== Flying Whale Beam AC loaded (v" + PluginVersion + ", game 0.9.2 compatibility) ===");
+                BeamLog.Info("=== Flying Whale Beam AC loaded (v" + PluginVersion + ", Sea Power 0.9.3) ===");
                 BeamLog.Info("assembly : " + SafeLocation());
                 BeamLog.Info("harmony  : " + typeof(HarmonyLib.Harmony).Assembly.FullName);
 

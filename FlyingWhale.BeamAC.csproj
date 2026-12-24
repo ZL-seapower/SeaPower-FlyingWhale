@@ -3,14 +3,14 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>FlyingWhale.BeamAC</AssemblyName>
     <RootNamespace>FlyingWhale.BeamAC</RootNamespace>
-    <Version>1.0.5</Version>
+    <Version>1.0.6</Version>
     <LangVersion>7.3</LangVersion>
     <SeaPowerDir Condition="'$(SeaPowerDir)' == ''">$(MSBuildProgramFiles32)\Steam\steamapps\common\Sea Power</SeaPowerDir>
     <AnchorChainDir Condition="'$(AnchorChainDir)' == ''">$(SeaPowerDir)\..\..\workshop\content\1286220\3380210757</AnchorChainDir>
     <ManagedDir>$(SeaPowerDir)\Sea Power_Data\Managed</ManagedDir>
     <CoreDir>$(SeaPowerDir)\BepInEx\core</CoreDir>
 
-    <!-- Match the original Roslyn command line and the game's managed assemblies. -->
+    <!-- Use the managed references from the game without copying binaries. -->
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
     <NoStdLib>true</NoStdLib>
@@ -19,8 +19,7 @@
     <GenerateDependencyFile>false</GenerateDependencyFile>
     <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
     <DebugType>none</DebugType>
-    <Deterministic>false</Deterministic>
-    <HighEntropyVA>false</HighEntropyVA>
+    <Deterministic>true</Deterministic>
   </PropertyGroup>
 
   <ItemGroup>

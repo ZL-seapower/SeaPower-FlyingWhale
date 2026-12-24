@@ -66,7 +66,7 @@ namespace FlyingWhale.BeamAC
         internal const string MNLoad        = "Load";
         internal const string MNInstantiate = "Instantiate";
 
-        internal const bool V39Gate = false;
+        internal static readonly bool V39Gate = false;
         internal const bool V39Once = true;
         internal const int V39N = 8;
         internal const int V39MaxLive = 12;
@@ -90,7 +90,7 @@ namespace FlyingWhale.BeamAC
         internal const float V39SSize2 = 0.6f;
         internal const float V39SSize3 = 1.2f;
 
-        internal const bool ProdGate = false;
+        internal static readonly bool ProdGate = false;
         internal const bool ProdOnce = false;
         internal const float ProdSizeFloor = 0f;
         internal const float ProdRate = 0f;
@@ -101,7 +101,7 @@ namespace FlyingWhale.BeamAC
         internal const int ProdMaxLive = 6;
         internal static readonly float[] ProdProbes = { 0.5f, 2f };
 
-        internal const bool ArmsGate = false;
+        internal static readonly bool ArmsGate = false;
 
         internal const string MNDestroy = "Destroy";
 
@@ -369,7 +369,6 @@ namespace FlyingWhale.BeamAC
 
         internal const string PNMain            = "main";
         internal const string PNEmission        = "emission";
-        internal const string PNRenderer        = "renderer";
         internal const string PNEnabled         = "enabled";
         internal const string PNRateOverTime    = "rateOverTime";
         internal const string PNMaxParticles    = "maxParticles";
@@ -406,7 +405,7 @@ namespace FlyingWhale.BeamAC
         internal static MethodInfo FwcInit, DestroyObject, GetIsDestroyed, GetParticleCount, GetPlay;
         internal static FieldInfo FAC, FAp, FObp, FIniName, FIniFolder, FBloodGo;
 
-        internal static MethodInfo PsGetMain, PsGetEmission, PsGetRenderer, PsEmit;
+        internal static MethodInfo PsGetMain, PsGetEmission, PsEmit;
         internal static MethodInfo EmGetEnabled, EmSetEnabled, EmGetRateOverTime, EmSetRateOverTime, EmGetBurstCount;
         internal static MethodInfo MainGetDuration, MainGetLoop, MainGetPlayOnAwake, MainGetMaxParticles, MainSetMaxParticles,
                                   MainGetStartLifetime, MainGetStartSize, MainGetStartSpeed, MainGetGravityModifier,
@@ -507,7 +506,7 @@ namespace FlyingWhale.BeamAC
                              + " | match: ini IN {'" + ININame + "','" + BeamReflection.CarrierVehicleIniName + "'} folder='" + INIFolder + "'"
                              + " | fallbackName=" + EnableNameFallback
                              + " | anat refs: main=" + Has(PsGetMain) + " emission=" + Has(PsGetEmission)
-                             + " renderer=" + Has(PsRendererType) + " get_renderer=" + Has(PsGetRenderer)
+                             + " renderer=" + Has(PsRendererType) + " rendererLookup=GetComponent"
                              + " rend.en=" + Has(RendGetEnabled) + " rend.mat=" + Has(RendGetSharedMaterial)
                              + " rate=" + Has(EmGetRateOverTime) + " maxP=" + Has(MainGetMaxParticles)
                              + " set_maxP=" + Has(MainSetMaxParticles) + " curve=" + Has(CurveGetMode)
@@ -829,7 +828,6 @@ namespace FlyingWhale.BeamAC
 
                 PsGetMain     = BeamReflection.DeclaredMethod(PsType, "get_" + PNMain, 0);
                 PsGetEmission = BeamReflection.DeclaredMethod(PsType, "get_" + PNEmission, 0);
-                PsGetRenderer = BeamReflection.DeclaredMethod(PsType, "get_" + PNRenderer, 0);
                 PsEmit        = BeamReflection.DeclaredMethod(PsType, "Emit", 1);
 
                 PsGetIsPlaying = BeamReflection.DeclaredMethod(PsType, "get_" + PNIsPlaying, 0);
@@ -944,23 +942,14 @@ namespace FlyingWhale.BeamAC
             return modeName + ":" + val.ToString("F3", CultureInfo.InvariantCulture);
         }
 
-        private static object RendererOf(Component p, out string via)
+        internal static Renderer RendererOf(Component p, out string via)
         {
             via = "none";
             try
             {
                 if (p == null || BeamReflection.IsDead(p)) return null;
-                if (PsGetRenderer != null)
-                {
-                    try
-                    {
-                        object r = PsGetRenderer.Invoke(p, null);
-                        if (r != null) { via = "get_renderer"; return r; }
-                    }
-                    catch (Exception) { }
-                }
                 if (PsRendererType == null) return null;
-                object r2 = p.GetComponent(PsRendererType);
+                Renderer r2 = p.GetComponent(PsRendererType) as Renderer;
                 via = r2 == null ? "none" : "GetComponent";
                 return r2;
             }
@@ -1264,7 +1253,7 @@ namespace FlyingWhale.BeamAC
                 if (PsRendererType != null)
                 {
                     RendGetMaterial = BeamReflection.Method(PsRendererType, "get_" + PNMaterial);
-                    RendSetMaterial = BeamReflection.Method(PsRendererType, "set_" + PNMaterial);
+                    RendSetMaterial = V39Method(typeof(Renderer), "set_" + PNMaterial, 1, typeof(Material));
                 }
                 try
                 {
@@ -3643,15 +3632,7 @@ namespace FlyingWhale.BeamAC
 
         private static Renderer RendererOf41(Component p)
         {
-            try
-            {
-                if (p == null) return null;
-                Renderer r = Call41(CrashSkipPatch.PsGetRenderer, p) as Renderer;
-                if (r != null) return r;
-                if (CrashSkipPatch.PsRendererType == null) return null;
-                return p.GetComponent(CrashSkipPatch.PsRendererType) as Renderer;
-            }
-            catch (Exception) { return null; }
+            return CrashSkipPatch.RendererOf(p, out _);
         }
 
         private static Renderer WhaleRenderer41(object ac)
@@ -5157,12 +5138,7 @@ namespace FlyingWhale.BeamAC
                 {
                     Component p = ps[i];
                     if (p == null || BeamReflection.IsDead(p)) continue;
-                    Renderer r = Call42(CrashSkipPatch.PsGetRenderer, p) as Renderer;
-                    if (r == null && CrashSkipPatch.PsRendererType != null)
-                    {
-                        try { r = p.GetComponent(CrashSkipPatch.PsRendererType) as Renderer; }
-                        catch (Exception) { r = null; }
-                    }
+                    Renderer r = CrashSkipPatch.RendererOf(p, out _);
                     if (r != null) return r;
                 }
             }

@@ -12,10 +12,45 @@ namespace FlyingWhale.BeamAC
         private static bool _installed;
         private static bool _selectionPending;
 
+        // Keel starts plugins across frames. Let EnhancedDecoy and OptimalTargetDist finish before composing the targeting hooks.
+        private static Func<bool> _startupComplete;
+        private static float _nextCheck;
+
+        private static Func<bool> FindStartupBarrier()
+        {
+            try
+            {
+                foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    if (assembly.GetName().Name != "SeaPowerKeel") continue;
+                    Type api = assembly.GetType("SeaPowerKeel.Keel", false);
+                    if (api == null) continue;
+                    MethodInfo state = api.GetMethod("GetUiState", BindingFlags.Public | BindingFlags.Static,
+                                                    null, Type.EmptyTypes, null);
+                    if (state == null) continue;
+                    PropertyInfo done = state.ReturnType.GetProperty("StartupComplete");
+                    if (done == null || done.PropertyType != typeof(bool) || !done.CanRead) continue;
+                    return () => (bool)done.GetValue(state.Invoke(null, null), null);
+                }
+            }
+            catch (Exception e) { BeamLog.Warn("Keel startup API unavailable: " + e.Message); }
+            return null;
+        }
+
         internal static void InstallDeferredSelection()
         {
             if (!_selectionPending) return;
+            if (_startupComplete != null)
+            {
+                float now = Time.realtimeSinceStartup;
+                if (now < _nextCheck) return;
+                _nextCheck = now + 0.1f;
+                try { if (!_startupComplete()) return; }
+                catch (Exception e) { BeamLog.Warn("Keel status failed, using controller fallback: " + e.Message); }
+                _startupComplete = null;
+            }
             _selectionPending = false;
+            BeamAawPatch.InstallCore();
             BeamAawPatch.Install();
         }
 
@@ -25,9 +60,9 @@ namespace FlyingWhale.BeamAC
 
             CrashSkipPatch.Install();
 
+            _startupComplete = FindStartupBarrier();
             _selectionPending = true;
-            BeamLog.Info("CIWS selection patch queued for first controller Update after plugin initialization");
-            BeamAawPatch.InstallCore();
+            BeamLog.Info(_startupComplete == null ? "CIWS and manual targeting queued for controller Update" : "CIWS and manual targeting waiting for Keel StartupComplete");
             BeamMissileEfficiencyPatch.Install();
 
             try

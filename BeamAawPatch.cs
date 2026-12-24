@@ -385,7 +385,8 @@ namespace FlyingWhale.BeamAC
 
                 var harmony = new Harmony(BeamPatch.HarmonyId);
                 harmony.Patch(category, null, null,
-                    new HarmonyMethod(GetPublicStatic(nameof(TranspileManualCategory))), null, null);
+                    new HarmonyMethod(GetPublicStatic(nameof(TranspileManualCategory)))
+                    { after = new[] { "io.github.euromod.optimal-target-distance.aaw" } }, null, null);
                 harmony.Patch(launcher, null, null,
                     new HarmonyMethod(GetPublicStatic(nameof(TranspileManualLauncher))), null, null);
                 harmony.Patch(queue, null, null,
@@ -444,6 +445,25 @@ namespace FlyingWhale.BeamAC
             return code;
         }
 
+        // Optimal Target Distance 1.2.4 already allows this case. Match the complete guarded branch without changing it.
+        private static bool CategoryAlreadyAllowed(List<CodeInstruction> code)
+        {
+            int matches = 0;
+            for (int i = 6; i + 5 < code.Count; ++i)
+            {
+                if (code[i-6].opcode == OpCodes.Ldarg_2
+                    && code[i-5].opcode == OpCodes.Isinst && Equals(code[i-5].operand, _missileType)
+                    && code[i-4].opcode == OpCodes.Stloc_0 && code[i-3].opcode == OpCodes.Ldloc_0
+                    && IsBranch(code[i-2], OpCodes.Brfalse, OpCodes.Brfalse_S)
+                    && code[i-1].opcode == OpCodes.Ldloc_0 && code[i].opcode == OpCodes.Pop
+                    && code[i+1].LoadsConstant(0) && IsBranch(code[i+2], OpCodes.Brfalse, OpCodes.Brfalse_S)
+                    && code[i+3].LoadsConstant(0) && code[i+4].opcode == OpCodes.Ret
+                    && BranchTargets(code[i-2], code[i+5]) && BranchTargets(code[i+2], code[i+5]))
+                    matches++;
+            }
+            return matches == 1;
+        }
+
         public static IEnumerable<CodeInstruction> TranspileManualCategory(IEnumerable<CodeInstruction> instructions)
         {
             var code = new List<CodeInstruction>(instructions);
@@ -460,6 +480,12 @@ namespace FlyingWhale.BeamAC
                 }
             }
 
+            if (matches == 0 && CategoryAlreadyAllowed(code))
+            {
+                _categoryGateMatched = true;
+                BeamLog.Info("aawc patch: existing missile category allowance preserved");
+                return code;
+            }
             _categoryGateMatched = matches == 1;
             BeamLog.Info("aawc patch: airborne missile gate matches=" + matches);
             if (_categoryGateMatched)
