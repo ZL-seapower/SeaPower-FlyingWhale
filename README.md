@@ -4,8 +4,6 @@
 
 ## English
 
-**[Workshop source 1.0.5](https://github.com/ZL-seapower/SeaPower-FlyingWhale/tree/97c7c8672f7755b63a27a1469580fe93b9ddf198)** · **1.0.6 on this branch**
-
 **Flying Whale Beam 1.0.6** is the C# plugin for [Deek](https://steamcommunity.com/sharedfiles/filedetails/?id=3806240659), a flying blue whale in *Sea Power*. The mod adds two aircraft under **Ocean** in the mission editor. Pick **Deek** for the full-size whale or **Carrier Blue Whale** for the smaller carrier variant.
 
 The plugin draws the laser beam, handles missile interception and changes the effects shown when a whale is shot down. Start at [BeamAC.cs](BeamAC.cs) for the plugin entry point and [BeamPatch.cs](BeamPatch.cs) for patch registration. The [project file](FlyingWhale.BeamAC.csproj) lists all ten source files in build order.
@@ -57,7 +55,7 @@ The DLL and configuration appear in `bin/Release/netstandard2.1/`. Use SDK 9.0.3
 
 ### Verification
 
-Run [verify.ps1](verify.ps1) from the repository root in PowerShell 7.2 or later. The default check requires a byte-for-byte match. To check a second copy of 1.0.6, add `-WorkshopDll` and its path. For version 1.0.5, use the source and verification script linked above.
+Run [verify.ps1](verify.ps1) from the repository root in PowerShell 7.2 or later. The default check requires a byte-for-byte match. To check a second copy of 1.0.6, add `-WorkshopDll` and its path.
 
 ```powershell
 ./verify.ps1
@@ -70,8 +68,6 @@ The script checks the original SHA-256 below, then compares the two files withou
 The plugin source, build files, configuration and documentation in this repository are available under the [MIT License](LICENSE). Retain the copyright and permission notices with copies or substantial portions. Game files, Workshop art and audio, and third-party libraries are outside the scope of this license.
 
 ## 中文
-
-**[工坊版 1.0.5 对应源码](https://github.com/ZL-seapower/SeaPower-FlyingWhale/tree/97c7c8672f7755b63a27a1469580fe93b9ddf198)** · **当前分支为 1.0.6**
 
 **飞鲸激光插件 1.0.6** 是《海权》工坊模组[大肥鱼（Deek）](https://steamcommunity.com/sharedfiles/filedetails/?id=3806240659)的 C# 插件。在任务编辑器添加飞机时，将国家筛选为**鲲溟（Ocean）**，即可找到**大肥鱼**和体型更小的**小肥鱼舰载型**。
 
@@ -124,7 +120,7 @@ DLL 和配置文件输出到 `bin/Release/netstandard2.1/`。复现下方校验�
 
 ### 核验
 
-在仓库根目录用 PowerShell 7.2 或更高版本运行[核验脚本](verify.ps1)。脚本要求重编译的 DLL 与记录的 1.0.6 完全一致。若要同时比对另一份 1.0.6，请追加 `-WorkshopDll` 及其路径。核验 1.0.5 时请使用上方旧版链接中的源码和脚本。
+在仓库根目录用 PowerShell 7.2 或更高版本运行[核验脚本](verify.ps1)。脚本要求重编译的 DLL 与记录的 1.0.6 完全一致。若要同时比对另一份 1.0.6，请追加 `-WorkshopDll` 及其路径。
 
 ```powershell
 ./verify.ps1
@@ -145,6 +141,3 @@ DLL 和配置文件输出到 `bin/Release/netstandard2.1/`。复现下方校验�
 ```text
 32226ba2e6d94f52fcb2603f835447af48d4bfda01a20424d728e4575b3e61bd
 ```
-
-
-
