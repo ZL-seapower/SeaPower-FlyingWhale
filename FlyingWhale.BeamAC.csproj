@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>FlyingWhale.BeamAC</AssemblyName>
+    <RootNamespace>FlyingWhale.BeamAC</RootNamespace>
+    <Version>1.0.5</Version>
+    <LangVersion>7.3</LangVersion>
+    <SeaPowerDir Condition="'$(SeaPowerDir)' == ''">$(MSBuildProgramFiles32)\Steam\steamapps\common\Sea Power</SeaPowerDir>
+    <AnchorChainDir Condition="'$(AnchorChainDir)' == ''">$(SeaPowerDir)\..\..\workshop\content\1286220\3380210757</AnchorChainDir>
+    <ManagedDir>$(SeaPowerDir)\Sea Power_Data\Managed</ManagedDir>
+    <CoreDir>$(SeaPowerDir)\BepInEx\core</CoreDir>
+
+    <!-- Match the original Roslyn command line and the game's managed assemblies. -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <NoStdLib>true</NoStdLib>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+    <DebugType>none</DebugType>
+    <Deterministic>false</Deterministic>
+    <HighEntropyVA>false</HighEntropyVA>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="BeamAC.cs;BeamReflection.cs;BeamController.cs;BeamInstance.cs;BeamPatch.cs" />
+    <Compile Include="BeamVisual.cs;BeamMaterial.cs;CrashSkip.cs;BeamAawPatch.cs;BeamMissileEfficiencyPatch.cs" />
+    <FrameworkAssembly Include="mscorlib;netstandard;System;System.Core;System.Runtime" />
+    <GameReference Include="@(FrameworkAssembly->'$(ManagedDir)\%(Identity).dll')" />
+    <GameReference Include="$(CoreDir)\BepInEx.dll;$(CoreDir)\0Harmony.dll" />
+    <GameReference Include="$(ManagedDir)\UnityEngine.dll;$(ManagedDir)\UnityEngine.CoreModule.dll" />
+    <GameReference Include="$(AnchorChainDir)\AnchorChain.dll" />
+    <Reference Include="@(GameReference)" Private="false" />
+    <None Update="FlyingWhale.BeamAC.ini" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="CheckGameReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('%(GameReference.Identity)')" Text="Missing %(GameReference.Identity). Check SeaPowerDir and AnchorChainDir in Directory.Build.props." />
+  </Target>
+</Project>
+

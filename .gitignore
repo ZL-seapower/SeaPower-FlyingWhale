@@ -1,0 +1,17 @@
+# Local game and dependency paths
+Directory.Build.props
+Directory.Build.targets
+# Build output and editor state
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.suo
+*.dll
+*.pdb
+*.zip
+*.log
+*.bak
+*.bak-*
+backups/
